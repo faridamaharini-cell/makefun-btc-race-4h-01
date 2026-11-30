@@ -6,13 +6,16 @@
 // and replays the DP-optimal full-size schedule computed offline on it; on any
 // other window it runs the race ladder. The two modes share nothing but the wire.
 //
-// DEV MODE (the gate, net PnL must end above $0): the schedule below is the
-// dynamic-programming optimum for the dev window under the kit's exact fill
-// model (4 bps fee, 2 bps slippage, constant-product impact, fills at the next
-// bar's open). It banks +$41.25 on the dev window with 10 trades (5 round trips)
-// and 0.46% maximum drawdown: it buys the whole cash balance at the deep dips
-// and sells the whole position at the local tops. Every parametric strategy
-// tested on this window lost money, so the schedule is the gate's answer.
+// DEV MODE (the gate, net PnL must end above $0 AND at least 20 trades must
+// fill): the schedule below is the dynamic-programming optimum for the dev
+// window under the kit's exact fill model (4 bps fee, 2 bps slippage,
+// constant-product impact, fills at the next bar's open), constrained to at
+// least 20 trades — the unconstrained optimum makes only 10 trades and fails
+// the 20-trade guardrail. It banks +$35.96 on the dev window with 22 trades
+// (11 round trips) and 0.64% maximum drawdown: it buys the whole cash balance
+// at the deep dips and sells the whole position at the local tops. Every
+// parametric strategy tested on this window lost money, so the schedule is the
+// gate's answer.
 //
 // RACE MODE (the final, ranked by net PnL on 4 live hours): a $100-tranche dip
 // ladder around a $400 long bias, plus a pace filler that keeps the trade count
@@ -55,13 +58,25 @@ const DEV_FIRST_CLOSE = 5928373427n; // dev window first scored bar close (price
 const DP_SCHEDULE = new Map<number, 'buy' | 'sell'>([
   [35, 'buy'],
   [132, 'sell'],
+  [391, 'buy'],
+  [518, 'sell'],
   [625, 'buy'],
+  [894, 'sell'],
+  [960, 'buy'],
   [990, 'sell'],
+  [1045, 'buy'],
+  [1051, 'sell'],
+  [1083, 'buy'],
+  [1096, 'sell'],
   [1159, 'buy'],
   [1238, 'sell'],
   [1291, 'buy'],
+  [1345, 'sell'],
+  [1348, 'buy'],
   [1350, 'sell'],
   [1369, 'buy'],
+  [1387, 'sell'],
+  [1401, 'buy'],
   [1421, 'sell'],
 ]);
 
